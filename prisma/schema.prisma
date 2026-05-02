@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum VoteStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model Participant {
+  id         Int       @id @default(autoincrement())
+  name       String
+  slug       String    @unique
+  active     Boolean   @default(true)
+  imageUrl   String?
+  votes      Vote[]
+  result     Result?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Vote {
+  id            Int        @id @default(autoincrement())
+  participant   Participant @relation(fields: [participantId], references: [id])
+  participantId Int
+  origin        String
+  source        String?
+  createdAt     DateTime   @default(now())
+  status        VoteStatus @default(PENDING)
+}
+
+model Result {
+  id            Int        @id @default(autoincrement())
+  participant   Participant @relation(fields: [participantId], references: [id])
+  participantId Int        @unique
+  totalVotes    Int        @default(0)
+  updatedAt     DateTime   @updatedAt
+}
